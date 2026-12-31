@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GenoPredict & Health 2.0 — Clinical biotechnology research platform for genetic inheritance modeling, infectious disease screening, and urinalysis triage.">
+    <title>GenoPredict & Health 2.0 — Clinical Research Workbench</title>
+    <script>
+        (function() {
+            const session = JSON.parse(localStorage.getItem('geno_user_session') || 'null');
+            if (!session || !session.isLoggedIn) {
+                window.location.href = 'login.html';
+            }
+        })();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/clinical-theme.css">
+    <link rel="stylesheet" href="css/health-analytics.css">
+    <link rel="stylesheet" href="css/validation-bodymap.css">
+</head>
+<body>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
+<div class="app-shell">
+
+    <!-- ==================== PERSISTENT LEFT SIDEBAR ==================== -->
+    <aside class="sidebar" id="appSidebar" aria-label="Primary Navigation">
+        <div class="sidebar-header">
+            <a href="#dashboard" class="sidebar-brand" onclick="navigateTo('dashboard'); return false;">
+                <div class="sidebar-logo-mark">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="m17 6-2.5-2.5"/><path d="m14 8-1-1"/><path d="m7 18 2.5 2.5"/><path d="m3.5 14.5.5.5"/><path d="m20 9 .5.5"/><path d="m6.5 12.5 1 1"/><path d="m16.5 10.5 1 1"/><path d="m10 16 1.5 1.5"/>
+                    </svg>
+                </div>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-title" data-i18n="brand_name">GenoPredict</span>
+                    <span class="sidebar-brand-sub" data-i18n="brand_sub">Research 2.0</span>
+                </div>
+            </a>
+            <button type="button" class="sidebar-close-btn" onclick="closeMobileSidebar()" aria-label="Close Sidebar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label" data-i18n="nav_sec_workspace">Workspace</div>
+            <button type="button" class="sidebar-item active" data-view="dashboard" onclick="navigateTo('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span data-i18n="nav_dashboard">Dashboard</span>
+            </button>
+            <button type="button" class="sidebar-item" data-view="symptoms" onclick="navigateTo('symptoms')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+                <span data-i18n="nav_symptoms">Symptom Screening</span>
+                <span class="sidebar-badge">35</span>
+            </button>
+
+            <div class="sidebar-section-label" data-i18n="nav_sec_modules">Diagnostic Modules</div>
+            <button type="button" class="sidebar-item" data-view="genetics" onclick="navigateTo('genetics')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/></svg>
+                <span data-i18n="nav_genetics">Genetic Analysis</span>
+                <span class="sidebar-badge">25</span>
+            </button>
+            <button type="button" class="sidebar-item" data-view="diseases" onclick="navigateTo('diseases')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span data-i18n="nav_diseases">Disease Screening</span>
+                <span class="sidebar-badge">18</span>
+            </button>
+            <button type="button" class="sidebar-item" data-view="urine" onclick="navigateTo('urine')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+                <span data-i18n="nav_urine">Urine Analysis</span>
+                <span class="sidebar-badge">10</span>
+            </button>
+
+            <div class="sidebar-section-label" data-i18n="nav_sec_records">Records & Reference</div>
+            <button type="button" class="sidebar-item" data-view="reports" onclick="navigateTo('reports')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span data-i18n="nav_reports">Results & Reports</span>
+            </button>
+            <button type="button" class="sidebar-item" data-view="database" onclick="navigateTo('database')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                <span data-i18n="nav_database">Research Database</span>
+                <span class="sidebar-badge">44</span>
+            </button>
+            <button type="button" class="sidebar-item" data-view="validation" onclick="navigateTo('validation')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span data-i18n="nav_validation">Validation & Global Impact</span>
+            </button>
+            <button type="button" class="sidebar-item" data-view="settings" onclick="navigateTo('settings')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span data-i18n="nav_settings">Settings & Profile</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-status-pill">
+                <span class="status-dot"></span>
+                <span data-i18n="sidebar_grounded">CDC / WHO / NIH Grounded</span>
+            </div>
+            <div data-i18n="sidebar_footer_sub">Educational Screening Platform • 44 Condition Models</div>
+        </div>
+    </aside>
+
+    <!-- ==================== MAIN SHELL ==================== -->
+    <div class="main-shell">
+
+        <!-- TOP NAVIGATION BAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open Navigation Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="topbar-page-meta">
+                    <span class="topbar-breadcrumb" id="topbarBreadcrumb">Overview & Modules</span>
+                    <h1 class="topbar-title" id="topbarPageTitle">Research Dashboard</h1>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="topbar-control" title="Select Interface Language">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <label class="sr-only" for="languageSelect">Interface language / भाषा / भाषा</label>
+                    <select id="languageSelect" class="lang-select" aria-label="Interface language / भाषा / भाषा" onchange="changeLanguage(this.value)">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="mr">मराठी</option>
+                    </select>
+                </div>
+
+                <button type="button" class="topbar-control" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Clinical Light / Dark Research Theme">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                    <span class="theme-text-label" id="themeText">Dark Mode</span>
+                </button>
+
+                <div class="notif-wrapper">
+                    <button type="button" class="topbar-control notif-btn" onclick="toggleNotifications(event)" aria-label="Clinical Alerts & Notifications" title="Clinical Alerts">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notif-count-dot" id="notifCountDot">0</span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown" onclick="event.stopPropagation()">
+                        <div class="notif-dropdown-header">
+                            <span data-i18n="notif_header">Clinical Alert Feed</span>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="clearClinicalNotifications()" data-i18n="notif_clear">Clear</button>
+                        </div>
+                        <div class="notif-dropdown-body" id="notifDropdownBody">
+                            <div class="notif-empty" data-i18n="notif_empty">No urgent clinical alerts triggered in this session.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="user-profile-btn" onclick="openProfileModal()" title="View Participant Profile">
+                    <div class="user-avatar" id="navAvatar">U</div>
+                    <span class="user-nav-name" id="navUserName">User</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN WORKSPACE CONTENT ==================== -->
+        <main class="workspace-content">
+
+            <!-- VIEW 1: DASHBOARD -->
+            <section id="view-dashboard" class="app-view active">
+                <div class="hero-banner">
+                    <div class="hero-banner-content">
+                        <div class="hero-pill" data-i18n="hero_pill">GenoPredict & Health 2.0 • Biotechnology Research Workbench</div>
+                        <h2 data-i18n="hero_title">Genetic Inheritance & Clinical Screening Workbench</h2>
+                        <p data-i18n="hero_desc">
+                            A structured desktop research environment integrating Mendelian and chromosomal inheritance calculators,
+                            bacterial/parasitic/viral infection screening, behavioral health checklists, and 10-marker urinalysis triage—grounded in CDC, WHO, and NIH MedlinePlus reference standards.
+                        </p>
+                    </div>
+                    <div class="hero-actions">
+                        <button type="button" class="btn btn-primary" onclick="navigateTo('symptoms')" data-i18n="hero_btn_symptoms">Launch Symptom Screening</button>
+                        <button type="button" class="btn hero-btn-light" onclick="navigateTo('database')" data-i18n="hero_btn_database">Browse 44 Conditions</button>
+                    </div>
+                </div>
+
+                <!-- Module Cards -->
+                <div class="module-cards-grid">
+                    <button type="button" class="module-card" onclick="navigateTo('symptoms')">
+                        <div class="module-card-top">
+                            <div class="module-icon-box">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </div>
+                            <span class="badge badge-teal" data-i18n="card_sym_badge">35 Symptoms</span>
+                        </div>
+                        <h3 data-i18n="card_sym_title">Symptom Screening</h3>
+                        <p data-i18n="card_sym_desc">Cross-reference observed patient symptoms across genetic, infectious, and lifestyle domains to launch the right module.</p>
+                        <div class="module-card-footer"><span data-i18n="card_sym_foot">Open Triage</span><span>→</span></div>
+                    </button>
+
+                    <button type="button" class="module-card" onclick="navigateTo('genetics')">
+                        <div class="module-card-top">
+                            <div class="module-icon-box cyan">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/></svg>
+                            </div>
+                            <span class="badge badge-cyan" data-i18n="card_gen_badge">25 Disorders</span>
+                        </div>
+                        <h3 data-i18n="card_gen_title">Genetic Analysis</h3>
+                        <p data-i18n="card_gen_desc">Autosomal, X-linked, chromosomal, and mitochondrial models with Punnett squares and pedigree generation.</p>
+                        <div class="module-card-footer"><span data-i18n="card_gen_foot">Open Genetics</span><span>→</span></div>
+                    </button>
+
+                    <button type="button" class="module-card" onclick="navigateTo('diseases')">
+                        <div class="module-card-top">
+                            <div class="module-icon-box blue">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            </div>
+                            <span class="badge badge-neutral" data-i18n="card_dis_badge">18 Modules</span>
+                        </div>
+                        <h3 data-i18n="card_dis_title">Disease Screening</h3>
+                        <p data-i18n="card_dis_desc">Dedicated single-condition input interfaces for bacterial, parasitic, fungal, viral, neurological, and lifestyle checks.</p>
+                        <div class="module-card-footer"><span data-i18n="card_dis_foot">Open Screening</span><span>→</span></div>
+                    </button>
+
+                    <button type="button" class="module-card" onclick="navigateTo('urine')">
+                        <div class="module-card-top">
+                            <div class="module-icon-box">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+                            </div>
+                            <span class="badge badge-teal" data-i18n="card_uri_badge">10 Markers</span>
+                        </div>
+                        <h3 data-i18n="card_uri_title">Urine Analysis</h3>
+                        <p data-i18n="card_uri_desc">Dipstick chemistry, physical color, clinical red-flag symptoms, and contributing factor triage with JSON & PDF export.</p>
+                        <div class="module-card-footer"><span data-i18n="card_uri_foot">Open Urinalysis</span><span>→</span></div>
+                    </button>
+                </div>
+
+                <!-- Condition-Category Overview & Real Recent Assessments -->
+                <div class="dashboard-split">
+                    <div class="panel" style="margin-bottom:0;">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-eyebrow" data-i18n="dash_cat_eyebrow">Condition-Category Coverage</div>
+                                <h2 class="panel-title" data-i18n="dash_cat_title">44 Verified Screening & Genetic Modules</h2>
+                            </div>
+                        </div>
+                        <div class="category-overview-grid">
+                            <div class="cat-overview-card" onclick="navigateTo('genetics'); setDirectorySubFilter('genetics','Autosomal Recessive');">
+                                <div>
+                                    <div class="cat-overview-title">Autosomal Recessive</div>
+                                    <div class="cat-overview-desc">Sickle Cell, Thalassemia, CF, PKU, Tay-Sachs, Bloom</div>
+                                </div>
+                                <span class="cat-overview-count">6</span>
+                            </div>
+                            <div class="cat-overview-card" onclick="navigateTo('genetics'); setDirectorySubFilter('genetics','Autosomal Dominant');">
+                                <div>
+                                    <div class="cat-overview-title">Autosomal Dominant</div>
+                                    <div class="cat-overview-desc">Huntington, Marfan, Alzheimer, Achondroplasia, NF1</div>
+                                </div>
+                                <span class="cat-overview-count">5</span>
+                            </div>
+                            <div class="cat-overview-card" onclick="navigateTo('genetics'); setDirectorySubFilter('genetics','X-Linked & Sensory');">
+                                <div>
+                                    <div class="cat-overview-title">X-Linked & Sensory</div>
+                                    <div class="cat-overview-desc">Color Blindness, Hemophilia, Fragile X, Hair, Taste</div>
+                                </div>
+                                <span class="cat-overview-count">5</span>
+                            </div>
+                            <div class="cat-overview-card" onclick="navigateTo('genetics'); setDirectorySubFilter('genetics','Chromosomal Abnormalities');">
+                                <div>
+                                    <div class="cat-overview-title">Chromosomal & Complex</div>
+                                    <div class="cat-overview-desc">Trisomy 21, XXY, 45,X, 5p-, Angelman, mtDNA, CAD, DM</div>
+                                </div>
+                                <span class="cat-overview-count">9</span>
+                            </div>
+                            <div class="cat-overview-card" onclick="navigateTo('diseases'); setDirectorySubFilter('diseases','Bacterial, Parasitic & Fungal');">
+                                <div>
+                                    <div class="cat-overview-title">Bacterial, Parasitic & Fungal</div>
+                                    <div class="cat-overview-desc">TB, Typhoid, UTI, Pneumonia, Malaria, Cholera, Tinea, Strep, Scabies</div>
+                                </div>
+                                <span class="cat-overview-count">9</span>
+                            </div>
+                            <div class="cat-overview-card" onclick="navigateTo('diseases'); setDirectorySubFilter('diseases','Viral Infections');">
+                                <div>
+                                    <div class="cat-overview-title">Viral, Behavioral & Urinalysis</div>
+                                    <div class="cat-overview-desc">Dengue, COVID-19, Flu, Hepatitis, HIV, Mental, Migraine, Urine</div>
+                                </div>
+                                <span class="cat-overview-count">10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel" style="margin-bottom:0;">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-eyebrow">Session Activity</div>
+                                <h2 class="panel-title">Recently Accessed Assessments</h2>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('reports')">View All</button>
+                        </div>
+                        <div id="dashboardRecentList" class="recent-list"></div>
+                    </div>
+                </div>
+
+                <!-- Scientific Disclaimer & Quick Navigation -->
+                <div class="panel">
+                    <div class="disclaimer-box">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <div>
+                            <h4>Scientific & Clinical Research Disclaimer</h4>
+                            <p>
+                                GenoPredict & Health 2.0 is an educational and biotechnology research screening platform. Heuristic risk scores, symptom indices, and screening tiers do not replace accredited laboratory diagnostics (e.g., RT-PCR, karyotyping, DNA sequencing, or culture) or licensed physician evaluation.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="quick-nav-strip">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openConditionWorkspace('sickle_cell')">Pedigree & Punnett (Sickle Cell)</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openConditionWorkspace('diabetes')">Diabetes Glycemic Panel</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openConditionWorkspace('dengue')">Dengue Platelet/NS1</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('urine')">Dipstick Urinalysis</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('database')">Reference Ranges DB</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: SYMPTOM SCREENING -->
+            <section id="view-symptoms" class="app-view">
+                <div id="bodySelectorMount"></div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-eyebrow">Symptom Triage Engine</div>
+                            <h2 class="panel-title" data-i18n="symptom_hero_title">Early Symptom Matcher & Screening Triage</h2>
+                            <p class="panel-subtitle">Select observed clinical symptoms to identify candidate conditions and open their dedicated single-condition workspace.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="clearSelectedSymptoms()" data-i18n="btn_clear_symptoms">Clear Symptoms</button>
+                    </div>
+
+                    <div class="symptoms-tabs-bar" id="symptomsTabsBar">
+                        <button type="button" class="symptom-category-tab active" onclick="switchSymptomTab('all', this)">
+                            <span data-i18n="sym_tab_all">All Symptoms</span> <span class="sym-badge-count">35</span>
+                        </button>
+                        <button type="button" class="symptom-category-tab" onclick="switchSymptomTab('genetic', this)">
+                            <span data-i18n="sym_tab_genetic">Genetic Disorders</span> <span class="sym-badge-count">17</span>
+                        </button>
+                        <button type="button" class="symptom-category-tab" onclick="switchSymptomTab('bacterial', this)">
+                            <span data-i18n="sym_tab_bacterial">Bacterial & Parasitic</span> <span class="sym-badge-count">9</span>
+                        </button>
+                        <button type="button" class="symptom-category-tab" onclick="switchSymptomTab('viral', this)">
+                            <span data-i18n="sym_tab_viral">Viruses & Lifestyle</span> <span class="sym-badge-count">9</span>
+                        </button>
+                    </div>
+
+                    <div class="symptoms-horizontal-container">
+                        <div class="symptoms-category-card genetic-card">
+                            <div class="category-card-header">
+                                <span data-i18n="cat_genetic">Genetic Disorders Symptoms</span>
+                                <span class="cat-count">17</span>
+                            </div>
+                            <div class="symptoms-chips-flow">
+                                <label class="symptom-chip" data-sym="joint_pain"><input type="checkbox" class="symptom-cb" value="joint_pain" onchange="matchSymptoms()"> <span class="sym-text">Joint Pain / Bone Crises</span></label>
+                                <label class="symptom-chip" data-sym="anemia"><input type="checkbox" class="symptom-cb" value="anemia" onchange="matchSymptoms()"> <span class="sym-text">Severe Anemia / Fatigue</span></label>
+                                <label class="symptom-chip" data-sym="salty_skin"><input type="checkbox" class="symptom-cb" value="salty_skin" onchange="matchSymptoms()"> <span class="sym-text">Salty Skin / Thick Mucus</span></label>
+                                <label class="symptom-chip" data-sym="memory_loss"><input type="checkbox" class="symptom-cb" value="memory_loss" onchange="matchSymptoms()"> <span class="sym-text">Memory Loss / Dementia</span></label>
+                                <label class="symptom-chip" data-sym="color_blind"><input type="checkbox" class="symptom-cb" value="color_blind" onchange="matchSymptoms()"> <span class="sym-text">Color Vision Deficiency</span></label>
+                                <label class="symptom-chip" data-sym="happy_seizures"><input type="checkbox" class="symptom-cb" value="happy_seizures" onchange="matchSymptoms()"> <span class="sym-text">Unprovoked Laughter / Seizures</span></label>
+                                <label class="symptom-chip" data-sym="cat_cry"><input type="checkbox" class="symptom-cb" value="cat_cry" onchange="matchSymptoms()"> <span class="sym-text">Cat-like Cry in Infants</span></label>
+                                <label class="symptom-chip" data-sym="microcephaly"><input type="checkbox" class="symptom-cb" value="microcephaly" onchange="matchSymptoms()"> <span class="sym-text">Microcephaly / Small Head</span></label>
+                                <label class="symptom-chip" data-sym="hypotonia"><input type="checkbox" class="symptom-cb" value="hypotonia" onchange="matchSymptoms()"> <span class="sym-text">Low Muscle Tone / Motor Delay</span></label>
+                                <label class="symptom-chip" data-sym="tall_limbs"><input type="checkbox" class="symptom-cb" value="tall_limbs" onchange="matchSymptoms()"> <span class="sym-text">Unusually Tall / Long Limbs</span></label>
+                                <label class="symptom-chip" data-sym="depigmentation"><input type="checkbox" class="symptom-cb" value="depigmentation" onchange="matchSymptoms()"> <span class="sym-text">White Patches / Depigmentation</span></label>
+                                <label class="symptom-chip" data-sym="chest_pain"><input type="checkbox" class="symptom-cb" value="chest_pain" onchange="matchSymptoms()"> <span class="sym-text">Chest Pain / High Cholesterol</span></label>
+                                <label class="symptom-chip" data-sym="dwarfism"><input type="checkbox" class="symptom-cb" value="dwarfism" onchange="matchSymptoms()"> <span class="sym-text">Short Stature / Disproportionate Dwarfism</span></label>
+                                <label class="symptom-chip" data-sym="sun_sensitivity"><input type="checkbox" class="symptom-cb" value="sun_sensitivity" onchange="matchSymptoms()"> <span class="sym-text">Sun Sensitivity & Facial Erythema</span></label>
+                                <label class="symptom-chip" data-sym="cafe_au_lait"><input type="checkbox" class="symptom-cb" value="cafe_au_lait" onchange="matchSymptoms()"> <span class="sym-text">Café-au-lait Spots & Skin Bumps</span></label>
+                                <label class="symptom-chip" data-sym="hair_loss"><input type="checkbox" class="symptom-cb" value="hair_loss" onchange="matchSymptoms()"> <span class="sym-text">Scalp Hair Loss & Thin Shafts</span></label>
+                                <label class="symptom-chip" data-sym="taste_loss"><input type="checkbox" class="symptom-cb" value="taste_loss" onchange="matchSymptoms()"> <span class="sym-text">Taste Loss / Altered Taste Perception</span></label>
+                            </div>
+                        </div>
+
+                        <div class="symptoms-category-card bacterial-card">
+                            <div class="category-card-header">
+                                <span data-i18n="cat_bacterial">Bacterial, Parasitic & Fungal</span>
+                                <span class="cat-count">9</span>
+                            </div>
+                            <div class="symptoms-chips-flow">
+                                <label class="symptom-chip" data-sym="cough"><input type="checkbox" class="symptom-cb" value="cough" onchange="matchSymptoms()"> <span class="sym-text">Persistent Cough (>2 weeks) & Night Sweats</span></label>
+                                <label class="symptom-chip" data-sym="typhoid_fever"><input type="checkbox" class="symptom-cb" value="typhoid_fever" onchange="matchSymptoms()"> <span class="sym-text">Step-ladder High Fever & Abdominal Pain</span></label>
+                                <label class="symptom-chip" data-sym="pneumonia_symptom"><input type="checkbox" class="symptom-cb" value="pneumonia_symptom" onchange="matchSymptoms()"> <span class="sym-text">High Fever, Chills & Productive Cough</span></label>
+                                <label class="symptom-chip" data-sym="malaria_fever"><input type="checkbox" class="symptom-cb" value="malaria_fever" onchange="matchSymptoms()"> <span class="sym-text">Cyclic High Fever, Chills & Sweating</span></label>
+                                <label class="symptom-chip" data-sym="dysuria"><input type="checkbox" class="symptom-cb" value="dysuria" onchange="matchSymptoms()"> <span class="sym-text">Painful Urination / Burning & Frequency</span></label>
+                                <label class="symptom-chip" data-sym="watery_diarrhea"><input type="checkbox" class="symptom-cb" value="watery_diarrhea" onchange="matchSymptoms()"> <span class="sym-text">Rice-water Diarrhea & Stool Cramps</span></label>
+                                <label class="symptom-chip" data-sym="ring_lesion"><input type="checkbox" class="symptom-cb" value="ring_lesion" onchange="matchSymptoms()"> <span class="sym-text">Ring-shaped Scaly Lesion & Itch</span></label>
+                                <label class="symptom-chip" data-sym="strep_sore_throat"><input type="checkbox" class="symptom-cb" value="strep_sore_throat" onchange="matchSymptoms()"> <span class="sym-text">Severe Sore Throat & Tonsillar Exudate</span></label>
+                                <label class="symptom-chip" data-sym="night_itching"><input type="checkbox" class="symptom-cb" value="night_itching" onchange="matchSymptoms()"> <span class="sym-text">Intense Night Itching & Burrows</span></label>
+                            </div>
+                        </div>
+
+                        <div class="symptoms-category-card viral-card">
+                            <div class="category-card-header">
+                                <span data-i18n="cat_viral">Viruses, Mental & Lifestyle</span>
+                                <span class="cat-count">9</span>
+                            </div>
+                            <div class="symptoms-chips-flow">
+                                <label class="symptom-chip" data-sym="low_platelets"><input type="checkbox" class="symptom-cb" value="low_platelets" onchange="matchSymptoms()"> <span class="sym-text">High Fever, Severe Joint Pain & Low Platelets</span></label>
+                                <label class="symptom-chip" data-sym="viral_fever_symptom"><input type="checkbox" class="symptom-cb" value="viral_fever_symptom" onchange="matchSymptoms()"> <span class="sym-text">Sudden High Fever, Body Ache & Fatigue</span></label>
+                                <label class="symptom-chip" data-sym="covid_symptoms"><input type="checkbox" class="symptom-cb" value="covid_symptoms" onchange="matchSymptoms()"> <span class="sym-text">Loss of Taste/Smell & COVID Fever</span></label>
+                                <label class="symptom-chip" data-sym="flu_symptoms"><input type="checkbox" class="symptom-cb" value="flu_symptoms" onchange="matchSymptoms()"> <span class="sym-text">Sudden High Fever, Chills & Body Aches</span></label>
+                                <label class="symptom-chip" data-sym="jaundice"><input type="checkbox" class="symptom-cb" value="jaundice" onchange="matchSymptoms()"> <span class="sym-text">Jaundice / Yellow Eyes / Dark Urine</span></label>
+                                <label class="symptom-chip" data-sym="hiv_exposure"><input type="checkbox" class="symptom-cb" value="hiv_exposure" onchange="matchSymptoms()"> <span class="sym-text">Unprotected Exposure & Swollen Nodes</span></label>
+                                <label class="symptom-chip" data-sym="depression_mood"><input type="checkbox" class="symptom-cb" value="depression_mood" onchange="matchSymptoms()"> <span class="sym-text">Low Mood, Fatigue & Panic Attacks</span></label>
+                                <label class="symptom-chip" data-sym="throbbing_headache"><input type="checkbox" class="symptom-cb" value="throbbing_headache" onchange="matchSymptoms()"> <span class="sym-text">Throbbing One-sided Headache & Aura</span></label>
+                                <label class="symptom-chip" data-sym="lifestyle_fatigue"><input type="checkbox" class="symptom-cb" value="lifestyle_fatigue" onchange="matchSymptoms()"> <span class="sym-text">High Stress & Sedentary Fatigue</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="matched-conditions-horizontal-card">
+                        <div class="matched-panel-header">
+                            <div class="matched-header-left">
+                                <span class="live-pulse-dot"></span>
+                                <span class="matched-title" data-i18n="matched_heading">Matched Screening Conditions</span>
+                                <span class="matched-engine-badge" data-i18n="live_match_engine">Symptom Index</span>
+                            </div>
+                            <div id="selectedCountBadge" class="selected-count-badge">0 Symptoms Selected</div>
+                        </div>
+                        <div id="symptomsMatchResults" class="matched-results-grid">
+                            <div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: var(--text-muted); font-size: 13.5px;" data-i18n="no_symptoms_msg">
+                                Select one or more symptoms above to view matching conditions and open their dedicated assessment workspace.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: GENETIC ANALYSIS -->
+            <section id="view-genetics" class="app-view">
+                <div id="geneticsDirectoryPanel" class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-eyebrow" data-i18n="gen_eyebrow">Hereditary & Cytogenetic Models</div>
+                            <h2 class="panel-title" data-i18n="gen_title">Genetic Disorders & Complex Conditions (25)</h2>
+                            <p class="panel-subtitle" data-i18n="gen_sub">Select any disorder to open its dedicated parameter workspace, reference thresholds, Punnett square, and pedigree chart.</p>
+                        </div>
+                    </div>
+
+                    <div class="directory-toolbar">
+                        <div class="search-input-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="geneticsSearchInput" class="search-input" oninput="renderConditionDirectory('genetics')" data-i18n-placeholder="gen_search_ph" placeholder="Search genetic conditions, genes (HBB, CFTR, FGFR3, FMR1), or loci...">
+                        </div>
+                    </div>
+
+                    <div class="filter-pills-row" id="geneticsFilterBar">
+                        <button type="button" class="symptom-chip active-filter" onclick="setDirectorySubFilter('genetics', 'all', this)" data-i18n="gen_filter_all">All Genetic (25)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('genetics', 'Autosomal Recessive', this)" data-i18n="gen_filter_ar">Autosomal Recessive (6)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('genetics', 'Autosomal Dominant', this)" data-i18n="gen_filter_ad">Autosomal Dominant (5)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('genetics', 'X-Linked & Sensory', this)" data-i18n="gen_filter_xl">X-Linked & Sensory (5)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('genetics', 'Chromosomal Abnormalities', this)" data-i18n="gen_filter_chr">Chromosomal (5)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('genetics', 'Mitochondrial & Complex', this)" data-i18n="gen_filter_mito">Mitochondrial & Complex (4)</button>
+                    </div>
+
+                    <div id="geneticsDirectoryGrid"></div>
+                </div>
+                <div id="geneticsWorkspaceMount"></div>
+            </section>
+
+            <!-- VIEW 4: DISEASE SCREENING -->
+            <section id="view-diseases" class="app-view">
+                <div id="diseasesDirectoryPanel" class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-eyebrow" data-i18n="dis_eyebrow">Clinical & Infectious Screening</div>
+                            <h2 class="panel-title" data-i18n="dis_title">Infectious, Neurological & Lifestyle Screening (18)</h2>
+                            <p class="panel-subtitle" data-i18n="dis_sub">Select a single condition below to access its isolated clinical parameter form, reference ranges, and emergency escalation criteria.</p>
+                        </div>
+                    </div>
+
+                    <div class="directory-toolbar">
+                        <div class="search-input-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="diseasesSearchInput" class="search-input" oninput="renderConditionDirectory('diseases')" data-i18n-placeholder="dis_search_ph" placeholder="Search infections (TB, Malaria, Dengue, COVID-19, HIV), mental health, or migraine...">
+                        </div>
+                    </div>
+
+                    <div class="filter-pills-row" id="diseasesFilterBar">
+                        <button type="button" class="symptom-chip active-filter" onclick="setDirectorySubFilter('diseases', 'all', this)" data-i18n="dis_filter_all">All Screening (18)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('diseases', 'Bacterial, Parasitic & Fungal', this)" data-i18n="dis_filter_bpf">Bacterial, Parasitic & Fungal (9)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('diseases', 'Viral Infections', this)" data-i18n="dis_filter_viral">Viral Infections (6)</button>
+                        <button type="button" class="symptom-chip" onclick="setDirectorySubFilter('diseases', 'Mental Health & Lifestyle', this)" data-i18n="dis_filter_mental">Mental Health & Lifestyle (3)</button>
+                    </div>
+
+                    <div id="diseasesDirectoryGrid"></div>
+                </div>
+                <div id="diseasesWorkspaceMount"></div>
+            </section>
+
+            <!-- VIEW 5: URINE ANALYSIS -->
+            <section id="view-urine" class="app-view">
+                <div id="urineWorkspaceMount"></div>
+            </section>
+
+            <!-- VIEW 6: RESULTS & REPORTS -->
+            <section id="view-reports" class="app-view">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-eyebrow" data-i18n="rep_eyebrow">Session Assessment Log</div>
+                            <h2 class="panel-title" data-i18n="rep_title">Results & Exportable Clinical Reports</h2>
+                            <p class="panel-subtitle" data-i18n="rep_sub">Review assessments performed in this browser session and export structured PDF or JSON reports.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="clearAssessmentHistory()" data-i18n="rep_clear">Clear Session History</button>
+                    </div>
+                    <div id="reportsHistoryContainer"></div>
+                </div>
+
+                <!-- HEALTH ANALYTICS ADDITIONS (FEATURES 1, 2 & 3) -->
+                <div class="ha-section-stack">
+                    <div class="ha-quick-jump">
+                        <span class="ha-quick-jump-title" data-i18n="ha_jump_title">Longitudinal Clinical Health Analytics</span>
+                        <div class="ha-quick-jump-links">
+                            <button type="button" class="ha-jump-btn" onclick="scrollToHaSection('haParamMonitoringMount')" data-i18n="ha_jump_1">1. Parameter Monitoring</button>
+                            <button type="button" class="ha-jump-btn" onclick="scrollToHaSection('haRecoveryMount')" data-i18n="ha_jump_2">2. Recovery & Follow-Up</button>
+                            <button type="button" class="ha-jump-btn" onclick="scrollToHaSection('haMultiComparisonMount')" data-i18n="ha_jump_3">3. Multi-Parameter Comparison</button>
+                        </div>
+                    </div>
+                    <section id="haParamMonitoringMount" class="ha-card"></section>
+                    <section id="haRecoveryMount" class="ha-card"></section>
+                    <section id="haMultiComparisonMount" class="ha-card"></section>
+                </div>
+            </section>
+
+            <!-- VIEW 7: RESEARCH DATABASE -->
+            <section id="view-database" class="app-view">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-eyebrow" data-i18n="db_eyebrow">Curated Reference Knowledge Base</div>
+                            <h2 class="panel-title" data-i18n="db_title">Research Database — 44 Disorders & Screening Models</h2>
+                            <p class="panel-subtitle" data-i18n="db_sub">Genes, pathogens, reference ranges with units, confirmatory gold-standard tests, and official CDC / WHO / NIH MedlinePlus sources.</p>
+                        </div>
+                    </div>
+
+                    <div class="directory-toolbar">
+                        <div class="search-input-wrap">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="dbSearchInput" class="search-input" oninput="renderResearchDatabase()" data-i18n-placeholder="db_search_ph" placeholder="Filter database by condition, gene, pathogen, locus, or source...">
+                        </div>
+                        <select id="dbCategoryFilter" class="topbar-control" onchange="renderResearchDatabase()">
+                            <option value="all">All Categories (44)</option>
+                            <option value="genetics">Genetic & Complex (25)</option>
+                            <option value="diseases">Infections, Mental & Lifestyle (18)</option>
+                            <option value="urine">Urinalysis (1)</option>
+                        </select>
+                    </div>
+
+                    <div class="db-table-wrap">
+                        <table class="db-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="db_th_cond">Condition</th>
+                                    <th data-i18n="db_th_gene">Gene / Pathogen</th>
+                                    <th data-i18n="db_th_nature">Assessment Nature</th>
+                                    <th data-i18n="db_th_ref">Reference Ranges</th>
+                                    <th data-i18n="db_th_conf">Confirmatory Test</th>
+                                    <th data-i18n="db_th_act">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="researchDatabaseBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 7B: VALIDATION & GLOBAL HEALTH IMPACT -->
+            <section id="view-validation" class="app-view">
+                <div class="vg-subtabs">
+                    <button type="button" class="vg-subtab-btn active" onclick="switchValidationSubtab('impact', this)" data-i18n="val_tab_1">1. Global Health Impact</button>
+                    <button type="button" class="vg-subtab-btn" onclick="switchValidationSubtab('early', this)" data-i18n="val_tab_2">2. Early Detection & Recovery</button>
+                    <button type="button" class="vg-subtab-btn" onclick="switchValidationSubtab('prepost', this)" data-i18n="val_tab_3">3. Pre & Post Detection Analysis</button>
+                    <button type="button" class="vg-subtab-btn" onclick="switchValidationSubtab('science', this)" data-i18n="val_tab_4">4. Scientific Validation</button>
+                </div>
+                <div id="vg-sub-impact" class="vg-subview active"></div>
+                <div id="vg-sub-early" class="vg-subview"></div>
+                <div id="vg-sub-prepost" class="vg-subview"></div>
+                <div id="vg-sub-science" class="vg-subview"></div>
+            </section>
+
+            <!-- VIEW 8: SETTINGS & PROFILE -->
+            <section id="view-settings" class="app-view">
+                <div class="settings-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-eyebrow" data-i18n="set_prof_eyebrow">Participant Medical Profile</div>
+                                <h2 class="panel-title" data-i18n="set_prof_title">User Demographics & Account</h2>
+                            </div>
+                        </div>
+                        <form onsubmit="saveSettingsProfile(event)" style="display:flex; flex-direction:column; gap:12px;">
+                            <div class="input-group"><label data-i18n="set_lbl_name">Full Name</label><input type="text" id="setProfName" required></div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                <div class="input-group"><label data-i18n="set_lbl_age">Age (years)</label><input type="number" id="setProfAge" min="1" max="120"></div>
+                                <div class="input-group">
+                                    <label data-i18n="set_lbl_gender">Gender</label>
+                                    <select id="setProfGender">
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="input-group"><label data-i18n="set_lbl_email">Email Address (Read-only)</label><input type="email" id="setProfEmail" readonly></div>
+                            <div class="input-group"><label data-i18n="set_lbl_mobile">Mobile Number</label><input type="tel" id="setProfMobile" placeholder="10-digit mobile"></div>
+                            <div class="input-group"><label data-i18n="set_lbl_disorder">Tracked Condition / Focus</label><input type="text" id="setProfDisorder" placeholder="e.g. Thalassemia"></div>
+                            <div style="display:flex; align-items:center; gap:12px; margin-top:6px;">
+                                <button type="submit" class="btn btn-primary" data-i18n="set_btn_save">Save Profile</button>
+                                <span id="settingsSaveStatus" style="display:none; font-size:13px; font-weight:600; color:var(--green);"></span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-eyebrow" data-i18n="set_pref_eyebrow">Application Preferences</div>
+                                <h2 class="panel-title" data-i18n="set_pref_title">Display, Language & Session</h2>
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:16px;">
+                            <div class="input-group">
+                                <label data-i18n="set_lbl_lang">Interface Language</label>
+                                <select id="settingsLangSelect" onchange="changeLanguage(this.value)">
+                                    <option value="en">English</option>
+                                    <option value="hi">हिन्दी (Hindi)</option>
+                                    <option value="mr">मराठी (Marathi)</option>
+                                </select>
+                            </div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-subtle);">
+                                <div>
+                                    <div style="font-weight:600; font-size:13.5px;" data-i18n="set_lbl_theme">Theme Mode</div>
+                                    <div style="font-size:12px; color:var(--text-muted);" data-i18n="set_desc_theme">Switch between Clinical Light and Dark Research modes.</div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleTheme()" data-i18n="set_btn_theme">Toggle Theme</button>
+                            </div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; padding:12px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-subtle);">
+                                <div>
+                                    <div style="font-weight:600; font-size:13.5px;" data-i18n="set_lbl_clear">Clear Session Assessments</div>
+                                    <div style="font-size:12px; color:var(--text-muted);" data-i18n="set_desc_clear">Removes saved assessment records from local browser storage.</div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="clearAssessmentHistory()" data-i18n="set_btn_clear">Clear Data</button>
+                            </div>
+                            <button type="button" class="logout-btn" onclick="handleLogout()" data-i18n="set_btn_logout">Sign Out of GenoPredict</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="app-footer">
+            <span>GenoPredict & Health 2.0 — Clinical Research & Educational Screening Workbench</span>
+            <span>@ all rights are reserved to The Paras Vasurkar</span>
+        </footer>
+
+    </div>
+</div>
+
+<!-- ==================== SHARED SINGLE-CONDITION ASSESSMENT WORKSPACE ==================== -->
+<!-- Dynamically mounted into Genetic Analysis, Disease Screening, or Urine Analysis -->
+<div id="sharedAssessmentWorkspace" class="single-workspace-shell">
+    <div class="panel">
+        <div class="workspace-topbar-strip">
+            <div>
+                <div class="panel-eyebrow" id="workspaceEyebrow">Condition Workspace</div>
+                <h2 class="panel-title" id="workspaceTitle">Condition Name</h2>
+                <div class="mono" id="workspaceGeneMeta" style="font-size:12px; color:var(--accent-cyan); margin-top:3px;"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a id="workspaceExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Official Guidelines</a>
+                <button type="button" id="workspaceBackBtn" class="btn btn-secondary btn-sm" onclick="backToDirectory()">← Switch Condition</button>
+            </div>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- LEFT: ORGANIZED SINGLE-DISEASE INPUT FORM -->
+            <div>
+                <!-- Mendelian / Mitochondrial Parent Selector -->
+                <div class="parents-grid" id="parentsGrid">
+                    <div class="parent-card male">
+                        <div class="gender-symbol">♂</div>
+                        <div class="parent-label">Father (Patient 1)</div>
+                        <div class="genotype-options" id="fatherOptions"></div>
+                    </div>
+                    <div class="parent-card female">
+                        <div class="gender-symbol">♀</div>
+                        <div class="parent-label">Mother (Patient 2)</div>
+                        <div class="genotype-options" id="motherOptions"></div>
+                    </div>
+                </div>
+
+                <!-- Condition-Specific Clinical Forms (Only active form displayed) -->
+                <div class="chromo-forms" id="chromoForms">
+
+                    <div id="form-down_syndrome" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Maternal Age (years)</label><input type="number" id="ds_mat_age" value="30"></div>
+                            <div class="input-group"><label>Nuchal Translucency (NT) (mm)</label><input type="number" step="0.1" id="ds_nt" value="2.0"></div>
+                            <div class="input-group"><label>Father Affected with Down Syndrome?</label><select id="ds_father"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-klinefelter" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Maternal Age (years)</label><input type="number" id="ks_mat_age" value="30"></div>
+                            <div class="input-group"><label>Gestational Age (weeks)</label><input type="number" id="ks_gest_age" value="12"></div>
+                            <div class="input-group"><label>Fetal Fraction (%)</label><input type="number" id="ks_fetal_frac" value="10"></div>
+                            <div class="input-group"><label>X Chromosome Ratio</label><input type="number" step="0.01" id="ks_x_ratio" value="1.0"></div>
+                            <div class="input-group"><label>Y Chromosome Ratio</label><input type="number" step="0.01" id="ks_y_ratio" value="0.4"></div>
+                            <div class="input-group"><label>XXY Probability (%)</label><input type="number" id="ks_xxy_prob" value="5"></div>
+                        </div>
+                    </div>
+
+                    <div id="form-turner" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Maternal Age (years)</label><input type="number" id="ts_mat_age" value="30"></div>
+                            <div class="input-group"><label>Gestational Age (weeks)</label><input type="number" id="ts_gest_age" value="12"></div>
+                            <div class="input-group"><label>Fetal Fraction (%)</label><input type="number" id="ts_fetal_frac" value="10"></div>
+                            <div class="input-group"><label>X Monosomy Probability (%)</label><input type="number" step="0.1" id="ts_x_prob" value="0.5"></div>
+                        </div>
+                    </div>
+
+                    <div id="form-cri_du_chat" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
+                            <div class="input-group">
+                                <label>Parental Translocation Status</label>
+                                <select id="cdc_translocation">
+                                    <option value="normal">Neither Parent Carrier (~0.005% baseline)</option>
+                                    <option value="carrier">Parent Balanced 5p Translocation Carrier (8–15%)</option>
+                                    <option value="family_history">Family History of 5p Deletion</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Infant Laryngeal Cry</label>
+                                <select id="cdc_cat_cry">
+                                    <option value="no">Normal Cry</option>
+                                    <option value="yes">High-Pitched "Cat-like" Cry Present</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Craniofacial Physical Signs</label>
+                                <select id="cdc_facial">
+                                    <option value="normal">Normal Craniofacial Profile</option>
+                                    <option value="mild">Mild (Microcephaly or Hypertelorism)</option>
+                                    <option value="characteristic">Characteristic (Microcephaly, Hypertelorism, Micrognathia)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Muscle Tone & Motor Milestones</label>
+                                <select id="cdc_hypotonia">
+                                    <option value="normal">Normal Tone & Milestones</option>
+                                    <option value="hypotonia">Infantile Hypotonia & Motor Delay</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Chromosomal Microarray (CMA) / FISH 5p15.2</label>
+                                <select id="cdc_cma_test">
+                                    <option value="not_tested">Not Performed / Pending</option>
+                                    <option value="negative">Negative (Normal 5p)</option>
+                                    <option value="positive">Positive (Confirmed 5p15.2 Deletion)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="form-angelman" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
+                            <div class="input-group">
+                                <label>Is the father affected with Angelman Syndrome?</label>
+                                <select id="as_father_affected"><option value="no">No</option><option value="yes">Yes (3% to 5% risk)</option></select>
+                            </div>
+                            <div class="input-group">
+                                <label>Observed Clinical Signs</label>
+                                <select id="as_physique">
+                                    <option value="normal">Standard / Unremarkable</option>
+                                    <option value="characteristic">Happy disposition, unprovoked laughter, motor delay</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="form-cad" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Family history of CAD?</label><select id="cad_fam"><option value="no">No</option><option value="yes">Yes (+3 pts)</option></select></div>
+                            <div class="input-group"><label>Do you smoke?</label><select id="cad_smoke"><option value="no">No</option><option value="yes">Yes (+3 pts)</option></select></div>
+                            <div class="input-group"><label>Frequent alcohol consumption?</label><select id="cad_alcohol"><option value="no">No</option><option value="yes">Yes (+2 pts)</option></select></div>
+                            <div class="input-group"><label>Exercise regularly?</label><select id="cad_exercise"><option value="yes">Yes (0 pts)</option><option value="no">No (+2 pts)</option></select></div>
+                            <div class="input-group"><label>Healthy diet?</label><select id="cad_diet"><option value="yes">Yes (0 pts)</option><option value="no">No (+2 pts)</option></select></div>
+                            <div class="input-group"><label>Overweight / Obese?</label><select id="cad_obesity"><option value="no">No</option><option value="yes">Yes (+2 pts)</option></select></div>
+                            <div class="input-group"><label>High stress level?</label><select id="cad_stress"><option value="no">No</option><option value="yes">Yes (+2 pts)</option></select></div>
+                            <div class="input-group"><label>Diabetes?</label><select id="cad_diabetes"><option value="no">No</option><option value="yes">Yes (+3 pts)</option></select></div>
+                            <div class="input-group"><label>High Blood Pressure?</label><select id="cad_bp"><option value="no">No</option><option value="yes">Yes (+3 pts)</option></select></div>
+                            <div class="input-group"><label>High Cholesterol?</label><select id="cad_cholesterol"><option value="no">No</option><option value="yes">Yes (+3 pts)</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-vitiligo" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Consanguineous Marriage?</label><select id="vit_consanguineous"><option value="no">No</option><option value="yes">Yes (+5–10%)</option></select></div>
+                            <div class="input-group">
+                                <label>Parental Vitiligo Status</label>
+                                <select id="vit_parent_affected">
+                                    <option value="none">Neither Parent Affected</option>
+                                    <option value="father">Father Affected (11%–38%)</option>
+                                    <option value="mother">Mother Affected (11%–38%)</option>
+                                    <option value="both">Both Parents Affected (30%–50%)</option>
+                                </select>
+                            </div>
+                            <div class="input-group"><label>Monozygotic Twin Assessment?</label><select id="vit_twins"><option value="no">No</option><option value="yes">Yes (23%–38% concordance)</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-dengue" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Platelet Count (cells/µL)</label><input type="number" id="dengue_platelets" value="200000"></div>
+                            <div class="input-group"><label>WBC Count (cells/µL)</label><input type="number" id="dengue_wbc" value="6500"></div>
+                            <div class="input-group"><label>NS1 Antigen Result</label><select id="dengue_ns1"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-tb" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Body Temperature (°C)</label><input type="number" step="0.1" id="tb_temp" value="37.0"></div>
+                            <div class="input-group"><label>WBC Count (cells/µL)</label><input type="number" id="tb_wbc" value="7000"></div>
+                            <div class="input-group"><label>ESR (mm/hr)</label><input type="number" id="tb_esr" value="15"></div>
+                            <div class="input-group"><label>CRP (mg/L)</label><input type="number" id="tb_crp" value="5"></div>
+                            <div class="input-group"><label>Hemoglobin (g/dL)</label><input type="number" step="0.1" id="tb_hb" value="14.0"></div>
+                            <div class="input-group"><label>Cough Duration (weeks)</label><input type="number" id="tb_cough" value="1"></div>
+                            <div class="input-group"><label>Sputum Molecular Test</label><select id="tb_molecular"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Sputum AFB Smear</label><select id="tb_smear"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Chest X-ray Result</label><select id="tb_xray"><option value="normal">Normal</option><option value="abnormal">Abnormal</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-typhoid" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Body Temp (°C)</label><input type="number" step="0.1" id="ty_temp" value="37.0"></div>
+                            <div class="input-group"><label>WBC (cells/µL)</label><input type="number" id="ty_wbc" value="6500"></div>
+                            <div class="input-group"><label>ANC (cells/µL)</label><input type="number" id="ty_anc" value="3500"></div>
+                            <div class="input-group"><label>Neutrophils (%)</label><input type="number" id="ty_neutro" value="55"></div>
+                            <div class="input-group"><label>Lymphocytes (%)</label><input type="number" id="ty_lympho" value="30"></div>
+                            <div class="input-group"><label>Monocytes (%)</label><input type="number" id="ty_mono" value="5"></div>
+                            <div class="input-group"><label>Eosinophils (%)</label><input type="number" id="ty_eos" value="2"></div>
+                            <div class="input-group"><label>Basophils (%)</label><input type="number" id="ty_baso" value="0.5"></div>
+                            <div class="input-group"><label>Platelets (cells/µL)</label><input type="number" id="ty_platelets" value="250000"></div>
+                        </div>
+                    </div>
+
+                    <div id="form-uti" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Body Temp (°C)</label><input type="number" step="0.1" id="uti_temp" value="37.0"></div>
+                            <div class="input-group"><label>WBC Count (cells/µL)</label><input type="number" id="uti_wbc" value="7000"></div>
+                            <div class="input-group"><label>CRP (mg/L)</label><input type="number" id="uti_crp" value="4"></div>
+                            <div class="input-group"><label>Urine WBC / HPF</label><input type="number" id="uti_u_wbc" value="3"></div>
+                            <div class="input-group"><label>Leukocyte Esterase</label><select id="uti_leuko"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Urine Nitrite</label><select id="uti_nitrite"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Urine Culture</label><select id="uti_culture"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-pneumonia" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Body Temp (°C)</label><input type="number" step="0.1" id="pneu_temp" value="37.0"></div>
+                            <div class="input-group"><label>Respiratory Rate (breaths/min)</label><input type="number" id="pneu_rr" value="16"></div>
+                            <div class="input-group"><label>SpO2 (%)</label><input type="number" id="pneu_spo2" value="98"></div>
+                            <div class="input-group"><label>WBC Count (cells/µL)</label><input type="number" id="pneu_wbc" value="7500"></div>
+                            <div class="input-group"><label>Neutrophils (%)</label><input type="number" id="pneu_neutro" value="50"></div>
+                            <div class="input-group"><label>CRP (mg/L)</label><input type="number" id="pneu_crp" value="5"></div>
+                            <div class="input-group"><label>Chest X-ray Result</label><select id="pneu_xray"><option value="normal">Normal</option><option value="abnormal">Abnormal</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-malaria" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Body Temp (°C)</label><input type="number" step="0.1" id="mal_temp" value="37.0"></div>
+                            <div class="input-group"><label>WBC Count (cells/µL)</label><input type="number" id="mal_wbc" value="7000"></div>
+                            <div class="input-group"><label>Platelet Count (cells/µL)</label><input type="number" id="mal_platelets" value="200000"></div>
+                            <div class="input-group">
+                                <label>Blood Smear Result</label>
+                                <select id="mal_smear">
+                                    <option value="negative">Negative</option>
+                                    <option value="positive">Positive (Parasites Detected)</option>
+                                    <option value="positive with gametocytes">Positive with Gametocytes</option>
+                                    <option value="positive with trophozoites">Positive with Trophozoites</option>
+                                    <option value="positive with schizonts">Positive with Schizonts</option>
+                                </select>
+                            </div>
+                            <div class="input-group"><label>Rapid Antigen (RDT) Result</label><select id="mal_rdt"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-diabetes" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Age (years)</label><input type="number" id="dm_age" value="35"></div>
+                            <div class="input-group"><label>Sex</label><select id="dm_sex"><option value="male">Male</option><option value="female">Female</option></select></div>
+                            <div class="input-group"><label>Height (cm)</label><input type="number" id="dm_height" value="170"></div>
+                            <div class="input-group"><label>Weight (kg)</label><input type="number" id="dm_weight" value="70"></div>
+                            <div class="input-group"><label>BMR (kcal/day)</label><input type="number" id="dm_bmr" value="1600"></div>
+                            <div class="input-group"><label>Fasting Glucose (mg/dL)</label><input type="number" id="dm_fasting" value="95"></div>
+                            <div class="input-group"><label>2-hr OGTT (mg/dL)</label><input type="number" id="dm_ogtt" value="120"></div>
+                            <div class="input-group"><label>Random Glucose (mg/dL)</label><input type="number" id="dm_random" value="130"></div>
+                            <div class="input-group"><label>HbA1c (%)</label><input type="number" step="0.1" id="dm_hba1c" value="5.4"></div>
+                            <div class="input-group"><label>Systolic BP (mmHg)</label><input type="number" id="dm_systolic" value="120"></div>
+                            <div class="input-group"><label>Diastolic BP (mmHg)</label><input type="number" id="dm_diastolic" value="80"></div>
+                            <div class="input-group"><label>LDL (mg/dL)</label><input type="number" id="dm_ldl" value="100"></div>
+                            <div class="input-group"><label>HDL (mg/dL)</label><input type="number" id="dm_hdl" value="50"></div>
+                            <div class="input-group"><label>Triglycerides (mg/dL)</label><input type="number" id="dm_trig" value="120"></div>
+                            <div class="input-group"><label>eGFR (mL/min/1.73m²)</label><input type="number" id="dm_egfr" value="95"></div>
+                            <div class="input-group"><label>UACR (mg/g)</label><input type="number" id="dm_uacr" value="15"></div>
+                            <div class="input-group"><label>Family History</label><select id="dm_fam"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-viral_fever" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Body Temp (°C)</label><input type="number" step="0.1" id="vf_temp" value="38.5"></div>
+                            <div class="input-group"><label>WBC Count (cells/µL)</label><input type="number" id="vf_wbc" value="4500"></div>
+                            <div class="input-group"><label>Chills / Body Ache?</label><select id="vf_bodyache"><option value="yes">Yes</option><option value="no">No</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-achondroplasia" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Father's Age at Conception</label><input type="number" id="ach_father_age" value="32"></div>
+                            <div class="input-group"><label>Father Affected?</label><select id="ach_father_aff"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Mother Affected?</label><select id="ach_mother_aff"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-bloom_syndrome" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>BLM Molecular Testing</label><select id="blm_testing"><option value="yes">Performed</option><option value="no">Not Performed</option></select></div>
+                            <div class="input-group"><label>BLM Test Result</label><select id="blm_result"><option value="negative">Negative / No Pathogenic Variant</option><option value="pathogenic">Pathogenic Variant Detected</option><option value="vus">Variant of Uncertain Significance (VUS)</option></select></div>
+                            <div class="input-group"><label>Evaluate IVF with PGT-M?</label><select id="blm_ivf"><option value="no">No</option><option value="yes">Yes (Embryo Selection)</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-neurofibromatosis" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Café-au-lait Spots</label><select id="nf1_cafe_spots"><option value="less">Less than 6 spots</option><option value="pre_puberty">6+ spots (>5mm, pre-pubertal)</option><option value="post_puberty">6+ spots (>15mm, post-pubertal)</option></select></div>
+                            <div class="input-group"><label>Axillary / Inguinal Freckling</label><select id="nf1_freckling"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Neurofibromas / Plexiform Tumors</label><select id="nf1_tumors"><option value="no">None / 1 Neurofibroma</option><option value="yes">2+ Neurofibromas or 1+ Plexiform</option></select></div>
+                            <div class="input-group"><label>Ocular Signs (Lisch / Optic Glioma)</label><select id="nf1_eye"><option value="no">None</option><option value="yes">2+ Iris Lisch Nodules or Optic Glioma</option></select></div>
+                            <div class="input-group"><label>Distinctive Bone Lesion</label><select id="nf1_bone"><option value="no">No</option><option value="yes">Yes (Tibial/Sphenoid Dysplasia)</option></select></div>
+                            <div class="input-group"><label>Confirmed Pathogenic NF1 Variant</label><select id="nf1_genetic"><option value="no">No / Not Tested</option><option value="yes">Yes (Confirmed)</option></select></div>
+                            <div class="input-group"><label>First-Degree Relative with NF1</label><select id="nf1_parent"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-hypotrichosis" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Hair Density (hairs/cm²)</label><input type="number" id="hyp_density" value="180"></div>
+                            <div class="input-group"><label>Daily Shedding (hairs/day)</label><input type="number" id="hyp_shedding" value="70"></div>
+                            <div class="input-group"><label>Shaft Diameter (µm)</label><input type="number" id="hyp_shaft" value="70"></div>
+                            <div class="input-group"><label>Growth Rate (mm/day)</label><input type="number" step="0.01" id="hyp_growth" value="0.35"></div>
+                            <div class="input-group"><label>Reduced Scalp Hair Since Childhood?</label><select id="hyp_scalp"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Reduced Eyebrow Hair?</label><select id="hyp_eyebrow"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Reduced Eyelash Hair?</label><select id="hyp_eyelash"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Reduced Body Hair?</label><select id="hyp_body"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-taste_disorder" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Reduced / Absent Taste</label><select id="tst_loss"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Altered Taste Perception</label><select id="tst_altered"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Difficulty Detecting Bitter Taste?</label><select id="tst_bitter"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Difficulty with Sweet/Salty/Sour?</label><select id="tst_other_flavors"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Frequent Metallic Taste?</label><select id="tst_metallic"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Present Since Childhood/Birth?</label><select id="tst_birth"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Family Member Similar Disorder?</label><select id="tst_family"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Sense of Smell Normal?</label><select id="tst_smell"><option value="yes">Yes (Normal)</option><option value="no">No (Impaired)</option></select></div>
+                            <div class="input-group"><label>Medicines Affecting Taste?</label><select id="tst_meds"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Smoking / Tobacco User?</label><select id="tst_smoking"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-cholera_parasites" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Profuse Watery Diarrhea ("Rice-water")?</label><select id="chol_watery"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Blood / Mucus in Stool?</label><select id="chol_bloody"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Abdominal Cramps / Severe Pain?</label><select id="chol_cramps"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Vomiting & Rapid Dehydration?</label><select id="chol_dehydration"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Gas, Bloating & Weight Loss?</label><select id="chol_bloating"><option value="no">No</option><option value="yes">Yes</option></select></div>
+                            <div class="input-group"><label>Stool PCR/Culture (Vibrio cholerae)</label><select id="chol_v_cholerae"><option value="not_done">Not Done</option><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Stool Entamoeba histolytica Test</label><select id="chol_entamoeba"><option value="not_done">Not Done</option><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Stool Giardia Antigen / PCR</label><select id="chol_giardia"><option value="not_done">Not Done</option><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-fungal_infection" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Itching & Burning Sensation?</label><select id="fng_itch"><option value="yes">Yes</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Scaling, Flaking or Cracking?</label><select id="fng_scaling"><option value="yes">Yes</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Ring-shaped (Annular) Lesion?</label><select id="fng_ring"><option value="yes">Yes</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Active Spreading Lesion?</label><select id="fng_spreading"><option value="yes">Yes</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>KOH Microscopy Examination</label><select id="fng_koh"><option value="not_done">Not Done</option><option value="negative">Negative</option><option value="positive">Positive (Hyphae / Spores)</option></select></div>
+                            <div class="input-group"><label>Fungal Culture Result</label><select id="fng_culture"><option value="not_done">Not Done</option><option value="negative">Negative</option><option value="positive">Positive (Dermatophyte)</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-strep_throat" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Patient Age (years)</label><input type="number" id="stp_age" value="10"></div>
+                            <div class="input-group"><label>Body Temp (°C)</label><input type="number" step="0.1" id="stp_temp" value="38.5"></div>
+                            <div class="input-group"><label>WBC Count (cells/µL)</label><input type="number" id="stp_wbc" value="12500"></div>
+                            <div class="input-group"><label>Neutrophils (%)</label><input type="number" id="stp_neutro" value="68"></div>
+                            <div class="input-group"><label>CRP (mg/L)</label><input type="number" id="stp_crp" value="18"></div>
+                            <div class="input-group"><label>Cough Present?</label><select id="stp_cough"><option value="no">No (Absent +1 pt)</option><option value="yes">Yes (Present)</option></select></div>
+                            <div class="input-group"><label>Tonsillar Swelling / Exudate?</label><select id="stp_tonsils"><option value="yes">Yes (+1 pt)</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Tender Anterior Cervical Nodes?</label><select id="stp_nodes"><option value="yes">Yes (+1 pt)</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Rapid Strep Antigen (RADT)</label><select id="stp_radt"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Throat Culture Result</label><select id="stp_culture"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Strep NAAT / PCR</label><select id="stp_pcr"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-scabies" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Intense Night Itching?</label><select id="scb_night"><option value="yes">Yes (+3 pts)</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Thin Thread-like Burrows?</label><select id="scb_burrows"><option value="yes">Yes (+4 pts)</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Finger Webbing / Wrist Rash?</label><select id="scb_webs"><option value="yes">Yes (+3 pts)</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Armpit, Waist, or Buttocks Rash?</label><select id="scb_body_rash"><option value="yes">Yes (+2 pts)</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Household Contacts with Itch?</label><select id="scb_contacts"><option value="yes">Yes (+3 pts)</option><option value="no">No</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-covid19" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>SARS-CoV-2 RT-PCR / NAAT</label><select id="cvd_pcr"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Rapid Antigen Test</label><select id="cvd_antigen"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Saliva Molecular Test</label><select id="cvd_saliva"><option value="not_done">Not Done</option><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Days Since Symptom Onset</label><input type="number" id="cvd_days" value="3"></div>
+                        </div>
+                    </div>
+
+                    <div id="form-influenza" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Influenza RT-PCR / NAAT</label><select id="flu_pcr"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Rapid Molecular Flu Test</label><select id="flu_molecular"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Rapid Antigen Flu Test</label><select id="flu_rapid"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Influenza Viral Culture</label><select id="flu_culture"><option value="not_done">Not Done</option><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Days Since Symptom Onset</label><input type="number" id="flu_days" value="2"></div>
+                        </div>
+                    </div>
+
+                    <div id="form-hepatitis" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Anti-HAV IgM</label><select id="hep_hav_igm"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Anti-HAV IgG</label><select id="hep_hav_igg"><option value="positive">Positive</option><option value="negative">Negative</option></select></div>
+                            <div class="input-group"><label>HBsAg (Hep B Surface Ag)</label><select id="hep_hbsag"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Total Anti-HBc</label><select id="hep_total_hbc"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>IgM Anti-HBc</label><select id="hep_igm_hbc"><option value="negative">Negative</option><option value="positive">Positive</option></select></div>
+                            <div class="input-group"><label>Anti-HBs (Hep B Antibody)</label><select id="hep_anti_hbs"><option value="positive">Positive</option><option value="negative">Negative</option></select></div>
+                            <div class="input-group"><label>HBV DNA PCR</label><select id="hep_hbv_dna"><option value="not_detected">Not Detected</option><option value="detected">Detected</option></select></div>
+                            <div class="input-group"><label>Anti-HCV Antibody</label><select id="hep_hcv_ab"><option value="non-reactive">Non-reactive</option><option value="reactive">Reactive</option></select></div>
+                            <div class="input-group"><label>HCV RNA NAT/PCR</label><select id="hep_hcv_rna"><option value="not_detected">Not Detected</option><option value="detected">Detected</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-hiv" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Days Since Possible Exposure</label><input type="number" id="hiv_days" value="50"></div>
+                            <div class="input-group"><label>HIV-1/2 Ag/Ab Combo</label><select id="hiv_ag_ab"><option value="negative">Negative</option><option value="positive">Reactive / Positive</option></select></div>
+                            <div class="input-group"><label>HIV Antibody Test</label><select id="hiv_antibody"><option value="negative">Negative</option><option value="positive">Reactive / Positive</option></select></div>
+                            <div class="input-group"><label>HIV-1 RNA / NAT</label><select id="hiv_nat"><option value="negative">Negative</option><option value="positive">Detected / Positive</option></select></div>
+                            <div class="input-group"><label>High-Risk Exposure Factors</label><select id="hiv_exposure_factor"><option value="no">No High-Risk Exposure</option><option value="yes">Possible High-Risk Exposure</option></select></div>
+                            <div class="input-group"><label>Acute Retroviral Symptoms</label><select id="hiv_symptoms"><option value="none">No Acute Symptoms</option><option value="present">3+ Nonspecific Symptoms Present</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-depression_anxiety" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Depression Symptoms Score (0–8)</label><input type="number" id="dep_score" min="0" max="8" value="2"></div>
+                            <div class="input-group"><label>Anxiety Symptoms Score (0–8)</label><input type="number" id="anx_score" min="0" max="8" value="2"></div>
+                            <div class="input-group"><label>Thoughts of Self-Harm or Suicide?</label><select id="dep_self_harm"><option value="no">No</option><option value="yes">YES (URGENT ALERT)</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-migraine" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Headache Pattern</label><select id="mig_pattern"><option value="one_sided">One-sided & Throbbing</option><option value="general">General Tension</option></select></div>
+                            <div class="input-group"><label>Nausea & Photophobia/Phonophobia?</label><select id="mig_sens"><option value="yes">Yes</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Visual Aura Before Pain?</label><select id="mig_aura"><option value="yes">Yes</option><option value="no">No</option></select></div>
+                            <div class="input-group"><label>Headache Duration (hours)</label><input type="number" id="mig_duration" value="12"></div>
+                            <div class="input-group"><label>Red Flags (Worst-ever headache, weakness, confusion)</label><select id="mig_redflag"><option value="no">No Red Flags</option><option value="yes">YES (Urgent Emergency Alert)</option></select></div>
+                        </div>
+                    </div>
+
+                    <div id="form-lifestyle_checkup" class="chromo-form">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:14px;">
+                            <div class="input-group"><label>Age (years)</label><input type="number" id="ls_age" value="28"></div>
+                            <div class="input-group"><label>Weight (kg)</label><input type="number" id="ls_weight" value="68"></div>
+                            <div class="input-group"><label>Height (cm)</label><input type="number" id="ls_height" value="172"></div>
+                            <div class="input-group"><label>Sleep per Night (hours)</label><input type="number" step="0.5" id="ls_sleep" value="6.5"></div>
+                            <div class="input-group"><label>Physical Activity (min/day)</label><input type="number" id="ls_activity" value="25"></div>
+                            <div class="input-group"><label>Daily Stress Level (0–10)</label><input type="number" id="ls_stress" value="6"></div>
+                            <div class="input-group"><label>Tobacco Use Status</label><select id="ls_tobacco"><option value="none">None</option><option value="active">Active User</option><option value="passive">Passive Exposure</option></select></div>
+                            <div class="input-group"><label>Alcohol Consumption</label><select id="ls_alcohol"><option value="none">None</option><option value="moderate">Moderate</option><option value="frequent">Frequent (>12 days/mo)</option></select></div>
+                            <div class="input-group"><label>Water Intake (Litres/day)</label><input type="number" step="0.5" id="ls_water" value="2.5"></div>
+                        </div>
+                    </div>
+
+                    <div id="form-urine_detection" class="chromo-form">
+                        <div class="urine-subpanel">
+                            <div class="urine-subpanel-title">1. Urine Physical & Dipstick Parameters</div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:12px;">
+                                <div class="input-group">
+                                    <label>Urine Color</label>
+                                    <select id="urine_color">
+                                        <option value="Clear/colorless">Clear / Colorless</option>
+                                        <option value="Pale yellow" selected>Pale Yellow (Normal)</option>
+                                        <option value="Dark yellow/amber">Dark Yellow / Amber</option>
+                                        <option value="Orange">Orange</option>
+                                        <option value="Pink/red">Pink / Red</option>
+                                        <option value="Brown/tea-colored">Brown / Tea-colored</option>
+                                        <option value="Cloudy/milky">Cloudy / Milky</option>
+                                        <option value="Blue/green">Blue / Green</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Urine Glucose</label>
+                                    <select id="urine_glucose">
+                                        <option value="Negative" selected>Negative</option><option value="Trace">Trace</option><option value="1+">1+</option><option value="2+">2+</option><option value="3+">3+</option><option value="4+">4+</option><option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Urine Ketones</label>
+                                    <select id="urine_ketones">
+                                        <option value="Negative" selected>Negative</option><option value="Trace">Trace</option><option value="Small">Small</option><option value="Moderate">Moderate</option><option value="Large">Large</option><option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Protein (Albumin)</label>
+                                    <select id="urine_protein">
+                                        <option value="Negative" selected>Negative</option><option value="Trace">Trace</option><option value="1+">1+</option><option value="2+">2+</option><option value="3+">3+</option><option value="4+">4+</option><option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Blood (Hemoglobin / RBC)</label>
+                                    <select id="urine_blood">
+                                        <option value="Negative" selected>Negative</option><option value="Trace">Trace</option><option value="1+">1+</option><option value="2+">2+</option><option value="3+">3+</option><option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Leukocyte Esterase</label>
+                                    <select id="urine_leukocyte">
+                                        <option value="Negative" selected>Negative</option><option value="Trace">Trace</option><option value="1+">1+</option><option value="2+">2+</option><option value="3+">3+</option><option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Urine Nitrite</label>
+                                    <select id="urine_nitrite"><option value="Negative" selected>Negative</option><option value="Positive">Positive</option><option value="Unknown">Unknown</option></select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Urine Bilirubin</label>
+                                    <select id="urine_bilirubin"><option value="Negative" selected>Negative</option><option value="Positive">Positive</option><option value="Unknown">Unknown</option></select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Specific Gravity</label>
+                                    <select id="urine_sg">
+                                        <option value="1.000-1.005">1.000 - 1.005 (Dilute)</option><option value="1.006-1.010">1.006 - 1.010</option><option value="1.011-1.020" selected>1.011 - 1.020 (Normal)</option><option value="1.021-1.030">1.021 - 1.030</option><option value="Above 1.030">Above 1.030 (Concentrated)</option><option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Urine pH</label>
+                                    <select id="urine_ph">
+                                        <option value="Below 5.0">Below 5.0 (Acidic)</option><option value="5.0-5.5">5.0 - 5.5</option><option value="6.0-7.0" selected>6.0 - 7.0 (Normal)</option><option value="7.5-8.0">7.5 - 8.0</option><option value="Above 8.0">Above 8.0 (Alkaline)</option><option value="Unknown">Unknown</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="urine-subpanel">
+                            <div class="urine-subpanel-title" style="color:var(--yellow);">2. Clinical Symptoms & Red Flags</div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                                <div class="input-group"><label>Burning / Pain (Dysuria)</label><select id="urine_sym_burning"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Frequent Urination / Urgency</label><select id="urine_sym_frequent"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Excessive Thirst (Polydipsia)</label><select id="urine_sym_thirst"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Fever or Chills</label><select id="urine_sym_fever"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Side / Flank / Back Pain</label><select id="urine_sym_backpain"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Yellow Eyes or Skin (Jaundice)</label><select id="urine_sym_yelloweyes"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Repeated Vomiting / Fluid Inability</label><select id="urine_sym_vomiting"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Visible Blood in Urine</label><select id="urine_sym_visibleblood"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Pregnant or Possibly Pregnant</label><select id="urine_sym_pregnant"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                            </div>
+                        </div>
+
+                        <div class="urine-subpanel">
+                            <div class="urine-subpanel-title" style="color:var(--green);">3. Contributing Dietary & Medication Factors</div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                                <div class="input-group"><label>Low Fluid Intake / Heavy Sweating</label><select id="urine_fac_dehydration"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>Beetroot or Strong Food Dyes</label><select id="urine_fac_fooddyes"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                                <div class="input-group"><label>New Medication or Supplement</label><select id="urine_fac_meds"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Missing Data Validation Alert -->
+                <div id="validationAlertBanner" class="validation-alert-banner" role="alert"></div>
+
+                <!-- Run Assessment Button -->
+                <div class="predict-wrapper" id="predictWrapper">
+                    <span style="font-size:12.5px; color:var(--text-muted);">Verify entered values against reference ranges before analysis.</span>
+                    <button type="button" class="predict-btn" id="predictBtn" onclick="predict()" disabled>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        <span data-i18n="predict_btn_text">Analyze & Predict</span>
+                    </button>
+                </div>
+
+                <!-- RESULTS SECTION -->
+                <div class="results-section" id="resultsSection">
+                    <div class="panel" style="margin-bottom:0; background:var(--bg-surface);">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-eyebrow">Assessment Output</div>
+                                <h3 class="panel-title" id="resultsHeading">Diagnostic Assessment Results</h3>
+                            </div>
+                        </div>
+
+                        <!-- Mendelian Results Tabs -->
+                        <div id="standardResults">
+                            <div class="result-tabs" id="resultTabs">
+                                <button type="button" class="result-tab active" onclick="switchTab('pedigree')" data-i18n="tab_pedigree">Pedigree Chart</button>
+                                <button type="button" class="result-tab" onclick="switchTab('punnett')" data-i18n="tab_punnett">Punnett Square</button>
+                                <button type="button" class="result-tab" onclick="switchTab('treatment')" data-i18n="tab_treatment">Treatments & Therapies</button>
+                                <button type="button" class="result-tab" onclick="switchTab('gene_info')" data-i18n="tab_gene_info">Disease Profile</button>
+                            </div>
+
+                            <div class="tab-content active" id="tab-pedigree">
+                                <div class="symbol-legend">
+                                    <div class="symbol-item"><div class="sym-shape sym-male"></div> Male</div>
+                                    <div class="symbol-item"><div class="sym-shape sym-female"></div> Female</div>
+                                    <div class="symbol-item"><div class="sym-shape sym-male sym-affected"></div> Affected</div>
+                                    <div class="symbol-item"><div class="sym-shape sym-female sym-carrier"></div> Carrier</div>
+                                </div>
+                                <div id="pedigreeRenderArea"></div>
+                            </div>
+
+                            <div class="tab-content" id="tab-punnett">
+                                <div style="display:flex; justify-content:center;">
+                                    <div id="punnettRenderArea" style="width:100%; display:flex; justify-content:center;"></div>
+                                </div>
+                            </div>
+
+                            <div class="tab-content" id="tab-treatment">
+                                <div id="treatmentRenderArea"></div>
+                            </div>
+
+                            <div class="tab-content" id="tab-gene_info">
+                                <div id="geneInfoRenderArea"></div>
+                            </div>
+
+                            <div id="standardExportBar" style="margin-top:18px; display:flex; justify-content:flex-end;"></div>
+                        </div>
+
+                        <!-- Clinical / Chromosomal Results Tabs -->
+                        <div id="chromoResults" style="display:none;">
+                            <div class="result-tabs" id="chromoResultTabs">
+                                <button type="button" class="result-tab active" onclick="switchTab('c_analysis')" data-i18n="tab_c_analysis">Diagnostic Analysis</button>
+                                <button type="button" class="result-tab" onclick="switchTab('c_treatment')" data-i18n="tab_c_treatment">Treatments & Therapies</button>
+                                <button type="button" class="result-tab" onclick="switchTab('c_gene_info')" data-i18n="tab_c_gene_info">Medical Profile</button>
+                            </div>
+
+                            <div class="tab-content active" id="tab-c_analysis">
+                                <div id="chromoRiskArea"></div>
+                            </div>
+
+                            <div class="tab-content" id="tab-c_treatment">
+                                <div id="chromoTreatmentArea"></div>
+                            </div>
+
+                            <div class="tab-content" id="tab-c_gene_info">
+                                <div id="cGeneInfoRenderArea"></div>
+                            </div>
+
+                            <div id="chromoExportBar" style="margin-top:18px; display:flex; justify-content:flex-end;"></div>
+                        </div>
+
+                        <!-- Result-Page Parameter Monitoring Graph & Separate NCBI / WHO / Pharma Info -->
+                        <div id="resultAnalyticsMount"></div>
+                        <div id="resultExternalInfoMount"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: REFERENCE RANGES & EMERGENCY SIDEBAR -->
+            <aside class="reference-sidebar-card" id="workspaceReferenceSidebar"></aside>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== USER PROFILE MODAL ==================== -->
+<div class="profile-modal-overlay" id="profileModalOverlay" onclick="closeProfileModal(event)">
+    <div class="profile-card" onclick="event.stopPropagation()">
+        <div class="profile-card-header">
+            <div class="profile-avatar-large" id="profileAvatarLarge">U</div>
+            <h3 id="profileNameDisplay">User Name</h3>
+            <div class="profile-email-badge" id="profileEmailDisplay">user@example.com</div>
+        </div>
+        <div class="profile-details-grid">
+            <div class="profile-detail-item"><span class="detail-label">Age</span><span class="detail-val" id="profileAgeDisplay">-</span></div>
+            <div class="profile-detail-item"><span class="detail-label">Gender</span><span class="detail-val" id="profileGenderDisplay">-</span></div>
+            <div class="profile-detail-item"><span class="detail-label">Mobile Number</span><span class="detail-val" id="profileMobileDisplay">-</span></div>
+            <div class="profile-detail-item"><span class="detail-label">Condition Checked</span><span class="detail-val" id="profileDisorderDisplay">-</span></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <button type="button" class="btn btn-secondary" style="flex:1;" onclick="closeProfileModal(); navigateTo('settings');" data-i18n="prof_edit_btn">Edit in Settings</button>
+            <button type="button" class="logout-btn" style="flex:1;" onclick="handleLogout()" data-i18n="prof_logout_btn">Sign Out</button>
+        </div>
+        <button type="button" class="profile-close-btn" onclick="closeProfileModal()" data-i18n="prof_close_btn">Close</button>
+    </div>
+</div>
+
+<script src="js/data-catalog.js"></script>
+<script src="js/assessment-engine.js"></script>
+<script src="js/app-shell.js"></script>
+<script src="js/health-analytics.js"></script>
+<script src="js/validation-global.js"></script>
+<script src="js/body-symptom-selector.js"></script>
+</body>
+</html>
